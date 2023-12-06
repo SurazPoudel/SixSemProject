@@ -12,35 +12,36 @@ import com.ecommerce.entity.Category;
 @Service
 public class CategoryServiceImpl implements CategoryService {
 
-	@Autowired
-	private CategoryDao categoryDao;
+    @Autowired
+    private CategoryDao categoryDao;
 
-	@Override
-	public Category addCategory(Category category) {
-		return this.categoryDao.save(category);
-	}
+    @Override
+    public Category addCategory(Category category) {
+        return this.categoryDao.save(category);
+    }
 
-	@Override
-	public Category updateCategory(Category category) {
-		return this.categoryDao.save(category);
-	}
+    @Override
+    public Category updateCategory(Category category) {
+        return this.categoryDao.save(category);
+    }
 
-	@Override
-	public Category getCategoryById(int categoryId) {
+    @Override
+    public Category getCategoryById(int categoryId) {
 
-		Optional<Category> optionalCategory = this.categoryDao.findById(categoryId);
+        Optional<Category> optionalCategory = this.categoryDao.findById(categoryId);
 
-		if (optionalCategory.isPresent()) {
-			return optionalCategory.get();
-		} else {
-			return null;
-		}
+        return optionalCategory.orElse(null);
 
-	}
+    }
 
-	@Override
-	public List<Category> getCategoriesByStatusIn(List<String> status) {
-		return this.categoryDao.findByStatusIn(status);
-	}
+    @Override
+    public List<Category> getCategoriesByStatusIn(List<String> status) {
+        return this.categoryDao.findByStatusIn(status);
+    }
+
+    @Override
+    public boolean isDuplicateCategory(Category category) {
+        return this.categoryDao.existsByName(category.getName());
+    }
 
 }

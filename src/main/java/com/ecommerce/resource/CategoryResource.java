@@ -38,7 +38,12 @@ public class CategoryResource {
 
     public ResponseEntity<CommonApiResponse> addCategory(Category category) {
         LOG.info("Request received for add category");
-
+        if(categoryService.isDuplicateCategory(category)) {
+        	CommonApiResponse response = new CommonApiResponse();
+        	response.setResponseMessage("Category already exists");
+        	response.setSuccess(false);
+        	return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+        }
         CommonApiResponse response = new CommonApiResponse();
 
         if (category == null) {

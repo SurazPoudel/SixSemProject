@@ -1,6 +1,7 @@
 package com.ecommerce.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -14,7 +15,7 @@ import lombok.Data;
 @Data
 @Entity
 public class Product {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
@@ -24,23 +25,25 @@ public class Product {
 	private String description;
 
 	private BigDecimal price;
-	
+
 	@ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "category_id")
 	private Category category;
-	
+
 	private int quantity;
-	
+
 	private String status;
-	
+
 	@ManyToOne
     @JoinColumn(name = "seller_user_id")
     private User seller;
-	
+
 	private String image1;
-	
+
 	private String image2;
-	
+
 	private String image3;
-	
+
+	private LocalDateTime createdOn;
+
 }

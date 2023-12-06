@@ -14,4 +14,5 @@ public interface CategoryService {
 
 	List<Category> getCategoriesByStatusIn(List<String> status);
 
+	boolean isDuplicateCategory(Category category);
 }
