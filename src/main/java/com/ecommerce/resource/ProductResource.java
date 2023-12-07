@@ -2,8 +2,10 @@ package com.ecommerce.resource;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.FileCopyUtils;
@@ -89,17 +92,22 @@ public class ProductResource {
         product.setSeller(seller);
         product.setCategory(category);
         product.setCreatedOn(java.time.LocalDateTime.now());
-        // store product image in Image Folder and give name to store in database
-        String productImageName1 = storageService.store(productDto.getImage1());
-        String productImageName2 = storageService.store(productDto.getImage2());
-        String productImageName3 = storageService.store(productDto.getImage3());
-
-        product.setImage1(productImageName1);
-        product.setImage2(productImageName2);
-        product.setImage3(productImageName3);
-
+//        // store product image in Image Folder and give name to store in database
+//        String productImageName1 = storageService.store(productDto.getImage1());
+//        String productImageName2 = storageService.store(productDto.getImage2());
+//        String productImageName3 = storageService.store(productDto.getImage3());
+//
+//        product.setImage1(productImageName1);
+//        product.setImage2(productImageName2);
+//        product.setImage3(productImageName3);
+        try {
+            product.setImage1Blob(productDto.toBlob(productDto.getImage1()));
+            product.setImage2Blob(productDto.toBlob(productDto.getImage2()));
+            product.setImage3Blob(productDto.toBlob(productDto.getImage3()));
+        } catch (IOException | SQLException e) {
+            System.out.println(e.getMessage());
+        }
         Product savedProduct = this.productService.addProduct(product);
-
         if (savedProduct == null) {
             throw new ProductSaveFailedException("Failed to save the Product");
         }
@@ -184,13 +192,20 @@ public class ProductResource {
 
         // store updated product image in Image Folder and give name to store in
         // database
-        String productImageName1 = storageService.store(request.getImage1());
-        String productImageName2 = storageService.store(request.getImage2());
-        String productImageName3 = storageService.store(request.getImage3());
-
-        product.setImage1(productImageName1);
-        product.setImage2(productImageName2);
-        product.setImage3(productImageName3);
+//        String productImageName1 = storageService.store(request.getImage1());
+//        String productImageName2 = storageService.store(request.getImage2());
+//        String productImageName3 = storageService.store(request.getImage3());
+//
+//        product.setImage1(productImageName1);
+//        product.setImage2(productImageName2);
+//        product.setImage3(productImageName3);
+        try {
+            product.setImage1Blob(request.toBlob(request.getImage1()));
+            product.setImage2Blob(request.toBlob(request.getImage2()));
+            product.setImage3Blob(request.toBlob(request.getImage3()));
+        } catch (IOException | SQLException e) {
+            System.out.println(e.getMessage());
+        }
 
         Product updatedProduct = this.productService.addProduct(product);
 
@@ -262,26 +277,36 @@ public class ProductResource {
     }
 
     public ResponseEntity<ProductResponseDto> fetchAllProducts() {
-
         LOG.info("request received for fetching all the products");
-
         ProductResponseDto response = new ProductResponseDto();
-
-        List<Product> products = this.productService
-                .getAllProductByStatusIn(Arrays.asList(ProductStatus.ACTIVE.value()));
-
-        if (CollectionUtils.isEmpty(products)) {
+        List<Product> products = this.productService.getAllProductByStatusIn(Collections.singletonList(ProductStatus.ACTIVE.value()));
+        products.stream().filter(product -> product.getCreatedOn() == null).forEach(product -> product.setCreatedOn(java.time.LocalDateTime.now()));
+        if (products.isEmpty()) {
             response.setResponseMessage("No products found");
             response.setSuccess(false);
-
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.OK);
         }
-
-        response.setProducts(products);
+        response.setProducts(recommend(products));
         response.setResponseMessage("Product fetched success");
         response.setSuccess(true);
 
         return new ResponseEntity<ProductResponseDto>(response, HttpStatus.OK);
+    }
+
+    private List<Product> recommend(List<Product> products) {
+        //recommend based on user->address->pincode and product->seller->address->pincode
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userService.getUserByUsername(username);
+        if (user == null || user.getAddress() == null) {
+            return products;
+        }
+        List<Product> recommendedProducts = new ArrayList<>();
+        //top products based on user address
+
+        products.stream().filter(product -> product.getSeller().getAddress().getPincode() == (user.getAddress().getPincode())).forEach(recommendedProducts::add);
+        //add remaining products
+        products.stream().filter(product -> !recommendedProducts.contains(product)).forEach(recommendedProducts::add);
+        return recommendedProducts;
     }
 
     public ResponseEntity<ProductResponseDto> fetchAllSellerProducts(int sellerId) {
@@ -306,10 +331,9 @@ public class ProductResource {
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Product> products = this.productService.getAllProductBySellerAndStatusIn(seller,
-                Arrays.asList(ProductStatus.ACTIVE.value()));
+        List<Product> products = this.productService.getAllProductBySellerAndStatusIn(seller, Arrays.asList(ProductStatus.ACTIVE.value()));
 
-        if (CollectionUtils.isEmpty(products)) {
+        if (products.isEmpty()) {
             response.setResponseMessage("No products found");
             response.setSuccess(false);
 
@@ -336,8 +360,7 @@ public class ProductResource {
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Product> products = this.productService.searchProductNameAndStatusIn(productName,
-                Arrays.asList(ProductStatus.ACTIVE.value()));
+        List<Product> products = this.productService.searchProductNameAndStatusIn(productName, Arrays.asList(ProductStatus.ACTIVE.value()));
 
         if (CollectionUtils.isEmpty(products)) {
             response.setResponseMessage("No products found");
@@ -375,8 +398,7 @@ public class ProductResource {
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Product> products = this.productService.searchProductNameAndSellerAndStatusIn(productName, seller,
-                Arrays.asList(ProductStatus.ACTIVE.value()));
+        List<Product> products = this.productService.searchProductNameAndSellerAndStatusIn(productName, seller, Arrays.asList(ProductStatus.ACTIVE.value()));
 
         if (CollectionUtils.isEmpty(products)) {
             response.setResponseMessage("No products found");
@@ -414,8 +436,7 @@ public class ProductResource {
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Product> products = this.productService.getAllProductByCategoryAndStatusIn(category,
-                Arrays.asList(ProductStatus.ACTIVE.value()));
+        List<Product> products = this.productService.getAllProductByCategoryAndStatusIn(category, Arrays.asList(ProductStatus.ACTIVE.value()));
 
         if (CollectionUtils.isEmpty(products)) {
             response.setResponseMessage("No products found");
@@ -503,8 +524,7 @@ public class ProductResource {
             return new ResponseEntity<ProductResponseDto>(response, HttpStatus.BAD_REQUEST);
         }
 
-        List<Product> products = this.productService.getAllProductBySellerAndCategoryAndStatusIn(seller, category,
-                Arrays.asList(ProductStatus.ACTIVE.value()));
+        List<Product> products = this.productService.getAllProductBySellerAndCategoryAndStatusIn(seller, category, Arrays.asList(ProductStatus.ACTIVE.value()));
 
         if (CollectionUtils.isEmpty(products)) {
             response.setResponseMessage("No products found");
@@ -528,16 +548,13 @@ public class ProductResource {
             response.setSuccess(false);
             return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
         }
-
         List<Product> products = new ArrayList<>();
-
         for (Integer categoryId : cid) {
             Category category = this.categoryService.getCategoryById(categoryId);
-            List<Product> categoryProducts = this.productService.getAllProductByCategoryAndStatusIn(
-                    category, Arrays.asList(ProductStatus.ACTIVE.value()));
+            List<Product> categoryProducts = this.productService.getAllProductByCategoryAndStatusIn(category, Collections.singletonList(ProductStatus.ACTIVE.value()));
             products.addAll(categoryProducts);
         }
-
+        products = recommend(products);
         if (CollectionUtils.isEmpty(products)) {
             response.setResponseMessage("No products found");
             response.setSuccess(false);
@@ -549,5 +566,41 @@ public class ProductResource {
         response.setSuccess(true);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    public ResponseEntity<ProductResponseDto> fetchAllProductsRecent() {
+        LOG.info("Request received for fetching all recent products");
+        ProductResponseDto response = new ProductResponseDto();
+        List<Product> products = this.productService.getAllProductByStatusInAndSortByCreatedOnDesc(ProductStatus.ACTIVE.value());
+        if (CollectionUtils.isEmpty(products)) {
+            response.setResponseMessage("No products found");
+            response.setSuccess(false);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+        response.setProducts(products);
+        response.setResponseMessage("Recent products fetched success");
+        response.setSuccess(true);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    public byte[] fetchProductImageById(int id) {
+        Product product = this.productService.getProductById(id);
+        if (product != null) {
+            try {
+                if (product.getImage1Blob() != null) {
+                    return product.generateImage1();
+                } else if (product.getImage2Blob() != null) {
+                    return product.generateImage2();
+                } else if (product.getImage3Blob() != null) {
+                    return product.generateImage3();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return null;
     }
 }

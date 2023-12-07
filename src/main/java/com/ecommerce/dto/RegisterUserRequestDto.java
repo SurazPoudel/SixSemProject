@@ -1,9 +1,6 @@
 package com.ecommerce.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import org.springframework.beans.BeanUtils;
 
 import com.ecommerce.entity.User;
@@ -14,9 +11,13 @@ import lombok.Data;
 public class RegisterUserRequestDto {
     @NotNull(message = "First name is required")
     @NotEmpty(message = "First name is required")
+    //only accept characters
+    @Pattern(regexp = "^[a-zA-Z]*$", message = "First name should contain only characters")
     private String firstName;
     @NotNull(message = "Last name is required")
     @NotEmpty(message = "Last name is required")
+    //only accept characters
+    @Pattern(regexp = "^[a-zA-Z]*$", message = "Last name should contain only characters")
     private String lastName;
     @Email
     private String emailId;

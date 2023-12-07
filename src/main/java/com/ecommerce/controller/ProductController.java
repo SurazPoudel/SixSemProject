@@ -1,6 +1,9 @@
 package com.ecommerce.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -13,7 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
+
 import com.ecommerce.dto.CommonApiResponse;
 import com.ecommerce.dto.ProductAddRequest;
 import com.ecommerce.dto.ProductDetailUpdateRequest;
@@ -28,92 +33,111 @@ import jakarta.servlet.http.HttpServletResponse;
 @CrossOrigin(origins = "http://localhost:3000")
 public class ProductController {
 
-	@Autowired
-	private ProductResource productResource;
+    @Autowired
+    private ProductResource productResource;
 
-	@PostMapping("add")
-	@Operation(summary = "Api to add product")
-	public ResponseEntity<CommonApiResponse> addProduct(ProductAddRequest productDto) {
-		return this.productResource.addProduct(productDto);
-	}
+    @PostMapping("add")
+    @Operation(summary = "Api to add product")
+    public ResponseEntity<CommonApiResponse> addProduct(ProductAddRequest productDto) {
+        return this.productResource.addProduct(productDto);
+    }
 
-	@PutMapping("update/detail")
-	@Operation(summary = "Api to update product details")
-	public ResponseEntity<CommonApiResponse> updateProductDetails(@RequestBody ProductDetailUpdateRequest request) {
-		System.out.println(request);
-		return this.productResource.updateProductDetail(request);
-	}
+    @PutMapping("update/detail")
+    @Operation(summary = "Api to update product details")
+    public ResponseEntity<CommonApiResponse> updateProductDetails(@RequestBody ProductDetailUpdateRequest request) {
+        System.out.println(request);
+        return this.productResource.updateProductDetail(request);
+    }
 
-	@PutMapping("update/image")
-	@Operation(summary = "Api to update product images")
-	public ResponseEntity<CommonApiResponse> updateProductDetails(ProductAddRequest request) {
-		return this.productResource.updateProductImage(request);
-	}
+    @PutMapping("update/image")
+    @Operation(summary = "Api to update product images")
+    public ResponseEntity<CommonApiResponse> updateProductDetails(ProductAddRequest request) {
+        return this.productResource.updateProductImage(request);
+    }
 
-	@DeleteMapping("delete")
-	@Operation(summary = "Api to delete product")
-	public ResponseEntity<CommonApiResponse> deleteProduct(@RequestParam("productId") int productId,
-			@RequestParam("sellerId") int sellerId) {
-		return this.productResource.deleteProduct(productId, sellerId);
-	}
+    @DeleteMapping("delete")
+    @Operation(summary = "Api to delete product")
+    public ResponseEntity<CommonApiResponse> deleteProduct(@RequestParam("productId") int productId,
+                                                           @RequestParam("sellerId") int sellerId) {
+        return this.productResource.deleteProduct(productId, sellerId);
+    }
 
-	@GetMapping("fetch")
-	@Operation(summary = "Api to fetch product by Id")
-	public ResponseEntity<ProductResponseDto> fetchProductById(@RequestParam(name = "productId") int productId) {
-		return this.productResource.fetchProductById(productId);
-	}
+    @GetMapping("fetch")
+    @Operation(summary = "Api to fetch product by Id")
+    public ResponseEntity<ProductResponseDto> fetchProductById(@RequestParam(name = "productId") int productId) {
+        return this.productResource.fetchProductById(productId);
+    }
 
-	@GetMapping("fetch/all")
-	@Operation(summary = "Api to fetch all active product")
-	public ResponseEntity<ProductResponseDto> fetchAllProduct() {
-		return this.productResource.fetchAllProducts();
-	}
+    @GetMapping("fetch/all")
+    @Operation(summary = "Api to fetch all active product")
+    public ResponseEntity<ProductResponseDto> fetchAllProduct() {
+        return this.productResource.fetchAllProducts();
+    }
 
-	@GetMapping("fetch/seller-wise")
-	@Operation(summary = "Api to fetch all seller active product")
-	public ResponseEntity<ProductResponseDto> fetchAllSellerProduct(@RequestParam(name = "sellerId") int sellerId) {
-		return this.productResource.fetchAllSellerProducts(sellerId);
-	}
+    @GetMapping("fetch/recent")
+    @Operation(summary = "Api to fetch all recent product")
+    public ResponseEntity<ProductResponseDto> fetchAllProductRecent() {
+        return this.productResource.fetchAllProductsRecent();
+    }
 
-	@GetMapping("fetch/seller-wise/category-wise")
-	@Operation(summary = "Api to fetch all seller active product")
-	public ResponseEntity<ProductResponseDto> fetchAllSellerProductAndCategory(
-			@RequestParam(name = "sellerId") int sellerId, @RequestParam(name = "categoryId") int categoryId) {
-		return this.productResource.fetchAllSellerProductsWithCategory(sellerId, categoryId);
-	}
 
-	@GetMapping("fetch/recommend")
-	@Operation(summary = "Api to fetch recommend products")
-	public ResponseEntity<ProductResponseDto> fetchRecommendProducts(@RequestParam(name = "cid") List<Integer> cid) {
-		return productResource.fetchRecommendProducts(cid);
-	}
+    @GetMapping("fetch/seller-wise")
+    @Operation(summary = "Api to fetch all seller active product")
+    public ResponseEntity<ProductResponseDto> fetchAllSellerProduct(@RequestParam(name = "sellerId") int sellerId) {
+        return this.productResource.fetchAllSellerProducts(sellerId);
+    }
 
-	@GetMapping("search")
-	@Operation(summary = "Api to search the products by name")
-	public ResponseEntity<ProductResponseDto> searchProductsByName(
-			@RequestParam(name = "productName") String productName) {
-		return this.productResource.searchProductByName(productName);
-	}
+    @GetMapping("fetch/seller-wise/category-wise")
+    @Operation(summary = "Api to fetch all seller active product")
+    public ResponseEntity<ProductResponseDto> fetchAllSellerProductAndCategory(
+            @RequestParam(name = "sellerId") int sellerId, @RequestParam(name = "categoryId") int categoryId) {
+        return this.productResource.fetchAllSellerProductsWithCategory(sellerId, categoryId);
+    }
 
-	@GetMapping("search/seller-wise")
-	@Operation(summary = "Api to search the seller products by name")
-	public ResponseEntity<ProductResponseDto> searchSellerProductsByName(
-			@RequestParam(name = "productName") String productName, @RequestParam(name = "sellerId") int sellerId) {
-		return this.productResource.searchSellerProductsByName(productName, sellerId);
-	}
+    @GetMapping("fetch/recommend")
+    @Operation(summary = "Api to fetch recommend products")
+    public ResponseEntity<ProductResponseDto> fetchRecommendProducts(@RequestParam(name = "cid") List<Integer> cid) {
+        return productResource.fetchRecommendProducts(cid);
+    }
 
-	@GetMapping("fetch/category-wise")
-	@Operation(summary = "Api to fetch all products by category")
-	public ResponseEntity<ProductResponseDto> fetchAllProductsByCategory(
-			@RequestParam(name = "categoryId") int categoryId) {
-		return this.productResource.fetchAllProductsByCategory(categoryId);
-	}
+    @GetMapping("search")
+    @Operation(summary = "Api to search the products by name")
+    public ResponseEntity<ProductResponseDto> searchProductsByName(
+            @RequestParam(name = "productName") String productName) {
+        return this.productResource.searchProductByName(productName);
+    }
 
-	@GetMapping(value = "/{productImageName}", produces = "image/*")
-	public void fetchProductImage(@PathVariable("productImageName") String productImageName, HttpServletResponse resp) {
+    @GetMapping("search/seller-wise")
+    @Operation(summary = "Api to search the seller products by name")
+    public ResponseEntity<ProductResponseDto> searchSellerProductsByName(
+            @RequestParam(name = "productName") String productName, @RequestParam(name = "sellerId") int sellerId) {
+        return this.productResource.searchSellerProductsByName(productName, sellerId);
+    }
 
-		this.productResource.fetchProductImage(productImageName, resp);
+    @GetMapping("fetch/category-wise")
+    @Operation(summary = "Api to fetch all products by category")
+    public ResponseEntity<ProductResponseDto> fetchAllProductsByCategory(
+            @RequestParam(name = "categoryId") int categoryId) {
+        return this.productResource.fetchAllProductsByCategory(categoryId);
+    }
 
-	}
+    @GetMapping(value = "/{productImageName}", produces = "image/*")
+    public void fetchProductImage(@PathVariable("productImageName") String productImageName, HttpServletResponse resp) {
+
+        this.productResource.fetchProductImage(productImageName, resp);
+
+    }
+
+
+    //product/image/{id}
+    @GetMapping(value = "/image/{id}", produces = "image/*")
+    public HttpEntity<byte[]> fetchProductImageById(@PathVariable("id") int id, HttpServletResponse resp) {
+        byte[] image = this.productResource.fetchProductImageById(id);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.IMAGE_JPEG);
+        headers.setContentLength(image.length);
+
+        return new HttpEntity<byte[]>(image, headers);
+    }
 
 }

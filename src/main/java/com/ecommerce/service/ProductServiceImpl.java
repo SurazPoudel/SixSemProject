@@ -1,5 +1,6 @@
 package com.ecommerce.service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,6 +86,11 @@ public class ProductServiceImpl implements ProductService {
 	@Override
 	public List<Product> searchProductNameAndSellerAndStatusIn(String productName, User seller, List<String> status) {
 		return this.productDao.findByNameContainingIgnoreCaseAndSellerAndStatusIn(productName, seller, status);
+	}
+
+	@Override
+	public List<Product> getAllProductByStatusInAndSortByCreatedOnDesc(String status) {
+		return this.productDao.findByStatusInOrderByCreatedOnDesc(Collections.singleton(status));
 	}
 
 }

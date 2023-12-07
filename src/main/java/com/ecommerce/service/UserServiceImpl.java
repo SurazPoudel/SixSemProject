@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
 		}
 
 	}
-	
+
 	@Override
 	public User getUserByEmailIdAndRoleAndStatus(String emailId, String role, String status) {
 		return this.userDao.findByEmailIdAndRoleAndStatus(emailId, role, status);
@@ -72,5 +72,10 @@ public class UserServiceImpl implements UserService {
 	public List<User> getUserByRoleAndStatus(String role, String status) {
 		return this.userDao.findByRoleAndStatus(role, status);
 	}
-	
+
+	@Override
+	public User getUserByUsername(String username) {
+		return this.userDao.findByEmailId(username);
+	}
+
 }

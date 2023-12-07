@@ -1,5 +1,6 @@
 package com.ecommerce.dao;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -28,5 +29,6 @@ public interface ProductDao extends JpaRepository<Product, Integer> {
 	List<Product> findByNameContainingIgnoreCaseAndStatusIn(String productName, List<String> status);
 
 	List<Product> findByNameContainingIgnoreCaseAndSellerAndStatusIn(String productName, User seller, List<String> status);
-	
+
+    List<Product> findByStatusInOrderByCreatedOnDesc(Collection<String> status);
 }

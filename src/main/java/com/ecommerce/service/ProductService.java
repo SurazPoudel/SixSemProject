@@ -5,6 +5,7 @@ import java.util.List;
 import com.ecommerce.entity.Category;
 import com.ecommerce.entity.Product;
 import com.ecommerce.entity.User;
+import org.springframework.data.jpa.repository.Query;
 
 public interface ProductService {
 
@@ -32,4 +33,6 @@ public interface ProductService {
 
 	List<Product> searchProductNameAndSellerAndStatusIn(String productName, User seller, List<String> status);
 
+	@Query("select p from Product p where p.status in ?1 order by p.createdOn desc")
+    List<Product> getAllProductByStatusInAndSortByCreatedOnDesc(String status);
 }

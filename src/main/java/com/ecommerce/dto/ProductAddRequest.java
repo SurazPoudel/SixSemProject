@@ -1,6 +1,9 @@
 package com.ecommerce.dto;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Blob;
+import java.sql.SQLException;
 
 import org.springframework.beans.BeanUtils;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,31 +14,36 @@ import lombok.Data;
 
 @Data
 public class ProductAddRequest {
-	
-	private int id;
-	
-	private String name;
 
-	private String description;
+    private int id;
 
-	private BigDecimal price;
+    private String name;
 
-	private int quantity;
+    private String description;
 
-	private int categoryId;
+    private BigDecimal price;
 
-	private int sellerId;
+    private int quantity;
 
-	private MultipartFile image1;
+    private int categoryId;
 
-	private MultipartFile image2;
+    private int sellerId;
 
-	private MultipartFile image3;
+    private MultipartFile image1;
 
-	public static Product toEntity(ProductAddRequest dto) {
-		Product entity = new Product();
-		BeanUtils.copyProperties(dto, entity, "image1", "image2", "image3", "categoryId", "sellerId");
-		return entity;
-	}
+    private MultipartFile image2;
+
+    private MultipartFile image3;
+
+    public static Product toEntity(ProductAddRequest dto) {
+        Product entity = new Product();
+        BeanUtils.copyProperties(dto, entity, "image1", "image2", "image3", "categoryId", "sellerId");
+        return entity;
+    }
+
+    public Blob toBlob(MultipartFile image) throws IOException, SQLException {
+        byte[] bytes = image.getBytes();
+        return new javax.sql.rowset.serial.SerialBlob(bytes);
+    }
 
 }

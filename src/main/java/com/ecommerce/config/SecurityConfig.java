@@ -40,12 +40,14 @@ public class SecurityConfig {
 		http.csrf(csrf -> csrf.disable())
 		        .cors(cors -> cors.disable())
 
+
 				.authorizeHttpRequests(
 						auth -> auth
 						.requestMatchers("/api/user/login", "/api/user/register").permitAll()
 
 						// this APIs are only accessible by ADMIN
 						.requestMatchers("/api/user/admin/register","/api/user/delete/seller", "/api/order/fetch/all",
+								"/api/order/fetch/recommended","/api/order/fetch/recent",
 								"/api/category/update", "/api/category/add", "/api/category/delete")
 						.hasAuthority(UserRole.ROLE_ADMIN.value())
 
